@@ -1,9 +1,33 @@
 #!/bin/bash
-# Rutger505/workstation in a VM window with virgl: fresh archinstall snapshot, then the checkout's install.sh (uncommitted changes too).
-# workstation-vm [arch|arch-luks]          reinstall from snapshot base and boot into Hyprland
-# workstation-vm [arch|arch-luks] CMD...   any test/vm command (up, ssh, sync, down, ...), see ~/Source/workstation/README.md
-# In the window, Ctrl+Alt+G grabs the keyboard so Super goes to the guest.
 set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Rutger505/workstation in a VM window with virgl (checkout: ~/Source/workstation).
+
+Usage:
+  workstation-vm [DISTRO]           reset to the fresh archinstall snapshot, run the checkout's
+                                    install.sh (uncommitted changes too), reboot into Hyprland
+  workstation-vm [DISTRO] CMD...    run a test/vm command against the running VM:
+    up                  boot and wait for SSH
+    ssh [CMD...]        shell or command in the guest (user arch, password arch)
+    sync                copy the checkout to ~/.local/share/workstation in the guest
+    shot [FILE]         screenshot as PNG
+    key COMBO...        press keys (QEMU names: meta_l-ret, ctrl-alt-f2)
+    type TEXT           type text
+    down                power off
+    save|restore NAME   disk snapshot (VM down)
+    reset               back to snapshot base (VM down)
+    status              running or not, snapshots
+    install             fresh archinstall from the latest ISO
+
+DISTRO: arch (default, port 2222) or arch-luks (port 2223, passphrase arch).
+Env: VM_MEM (4096), VM_CPUS (4).
+In the window, Ctrl+Alt+G grabs the keyboard so Super reaches the guest.
+EOF
+}
+
+[[ ${1:-} == -h || ${1:-} == --help ]] && { usage; exit; }
 
 repo=$HOME/Source/workstation
 distro=arch
