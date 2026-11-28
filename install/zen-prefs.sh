@@ -18,3 +18,30 @@ cat >"$zen_dir/$profile/user.js" <<'EOF'
 user_pref("browser.sessionstore.restore_pinned_tabs_on_demand", true);
 user_pref("spellchecker.dictionary", "en-US,nl");
 EOF
+
+sudo tee /opt/zen-browser-bin/defaults/pref/autoconfig.js >/dev/null <<'CFG'
+pref("general.config.filename", "dev-env.cfg");
+pref("general.config.obscure_value", 0);
+pref("general.config.sandbox_enabled", false);
+CFG
+
+sudo tee /opt/zen-browser-bin/dev-env.cfg >/dev/null <<'CFG'
+// Gecko ignores spellchecker.dictionary on pages that declare a lang, only a per-site choice beats that
+const { classes: Cc, interfaces: Ci } = Components;
+const documentTypes = [Ci.nsIContentPolicy.TYPE_DOCUMENT, Ci.nsIContentPolicy.TYPE_SUBDOCUMENT];
+
+Cc["@mozilla.org/observer-service;1"].getService(Ci.nsIObserverService).addObserver((subject) => {
+  const channel = subject.QueryInterface(Ci.nsIHttpChannel);
+  if (!documentTypes.includes(channel.loadInfo.externalContentPolicyType)) return;
+  if (channel.QueryInterface(Ci.nsIPrivateBrowsingChannel).isChannelPrivate) return;
+
+  const site = channel.URI.spec;
+  const contentPrefs = Cc["@mozilla.org/content-pref/service;1"].getService(Ci.nsIContentPrefService2);
+  let chosen = false;
+  contentPrefs.getByDomainAndName(site, "spellcheck.lang", null, {
+    handleResult() { chosen = true; },
+    handleCompletion() { if (!chosen) contentPrefs.set(site, "spellcheck.lang", "en-US,nl,", null); },
+    handleError() {},
+  });
+}, "http-on-modify-request");
+CFG
