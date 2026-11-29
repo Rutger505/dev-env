@@ -20,7 +20,7 @@ o.bind("SUPER + SHIFT + M", "Music", "omarchy-launch-or-focus-tui --app-id=org.o
 o.bind("SUPER + CTRL + U", "Agent usage", "omarchy-shell shell toggle omarchy.agents")
 
 -- Monitors counted left to right; replaces Omarchy's bar panel binds
-local function focus_monitor(number)
+local function on_monitor(number, dispatcher)
   return function()
     local monitors = {}
     for _, monitor in ipairs(hl.get_monitors()) do
@@ -31,15 +31,16 @@ local function focus_monitor(number)
     table.sort(monitors, function(left, right) return left.x < right.x end)
 
     if monitors[number] then
-      hl.dispatch(hl.dsp.focus({ monitor = monitors[number].name }))
+      hl.dispatch(dispatcher({ monitor = monitors[number].name }))
     end
   end
 end
 
 for number = 1, 5 do
-  local keys = "SUPER + CTRL + code:" .. tostring(number + 9)
-  hl.unbind(keys)
-  o.bind(keys, "Focus monitor " .. number, focus_monitor(number))
+  local key = "code:" .. tostring(number + 9)
+  hl.unbind("SUPER + CTRL + " .. key)
+  o.bind("SUPER + CTRL + " .. key, "Focus monitor " .. number, on_monitor(number, hl.dsp.focus))
+  o.bind("SUPER + SHIFT + CTRL + " .. key, "Move window to monitor " .. number, on_monitor(number, hl.dsp.window.move))
 end
 
 -- Hyprland merges a held Super into the injected keys and runs Super + letter binds, so type after it's released
