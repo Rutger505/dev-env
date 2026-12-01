@@ -33,7 +33,7 @@ repo=$HOME/Source/workstation
 distro=arch
 [[ ${1:-} == arch || ${1:-} == arch-luks ]] && { distro=$1; shift; }
 
-[[ -d $repo ]] || git clone https://github.com/Rutger505/workstation.git "$repo"
+[[ -d $repo ]] && cd "$repo" && git pull || git clone https://github.com/Rutger505/workstation.git "$repo"
 
 vm() { VM_GUI=1 VM_MEM=${VM_MEM:-4096} VM_CPUS=${VM_CPUS:-4} "$repo/test/vm" "$distro" "$@"; }
 
