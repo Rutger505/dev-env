@@ -11,7 +11,7 @@ ydotool
 nwg-displays
 
 zsh
-tmux
+tmux-git
 starship
 zoxide
 bat
