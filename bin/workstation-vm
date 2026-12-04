@@ -3,27 +3,27 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Rutger505/workstation in a VM window with virgl (checkout: ~/Source/workstation).
+Daily-driver VM of Rutger505/workstation (checkout: ~/Source/workstation), virgl on the host GPU.
 
 Usage:
-  workstation-vm [DISTRO]           reset to the fresh archinstall snapshot, run the checkout's
-                                    install.sh (uncommitted changes too), reboot into Hyprland
-  workstation-vm [DISTRO] CMD...    run a test/vm command against the running VM:
-    up                  boot and wait for SSH
+  workstation-vm [DISTRO]               start the VM: one fullscreen window per monitor, left to right.
+                                        First run: install it (archinstall + the checkout's install.sh)
+  workstation-vm [DISTRO] update        pull the checkout, copy it into the running VM, rerun install.sh
+  workstation-vm [DISTRO] reset         wipe everything, fresh install of the checkout (asks first)
+  workstation-vm [DISTRO] restore NAME  back to snapshot NAME, VM down (asks first)
+  workstation-vm [DISTRO] CMD...        test/vm command:
     ssh [CMD...]        shell or command in the guest (user arch, password arch)
-    sync                copy the checkout to ~/.local/share/workstation in the guest
-    shot [FILE]         screenshot as PNG
+    down                shut down (closing a window does nothing)
+    shot [FILE]         screenshot of the first screen as PNG
     key COMBO...        press keys (QEMU names: meta_l-ret, ctrl-alt-f2)
     type TEXT           type text
-    down                power off
-    save|restore NAME   disk snapshot (VM down)
-    reset               back to snapshot base (VM down)
+    save NAME           disk snapshot (VM down)
     status              running or not, snapshots
-    install             fresh archinstall from the latest ISO
 
-DISTRO: arch (default, port 2222) or arch-luks (port 2223, passphrase arch).
-Env: VM_MEM (4096), VM_CPUS (4).
-In the window, Ctrl+Alt+G grabs the keyboard so Super reaches the guest.
+DISTRO: arch (default) or arch-luks (passphrase arch).
+Env: VM_MEM (8192), VM_CPUS (4), VM_DISK (100 GiB, sparse; first install only).
+Click a window to grab mouse + keyboard (Super goes to the VM), Ctrl+Alt+G gives them back.
+Disk and snapshots: ~/.local/share/workstation-vm.
 EOF
 }
 
@@ -32,22 +32,74 @@ EOF
 repo=$HOME/Source/workstation
 distro=arch
 [[ ${1:-} == arch || ${1:-} == arch-luks ]] && { distro=$1; shift; }
+export VM_DIR=$HOME/.local/share/workstation-vm VM_GUI=1
+export VM_MEM=${VM_MEM:-8192} VM_CPUS=${VM_CPUS:-4} VM_DISK=${VM_DISK:-100}
 
-[[ -d $repo ]] && cd "$repo" && git pull || git clone https://github.com/Rutger505/workstation.git "$repo"
+vm() { "$repo/test/vm" "$distro" "$@"; }
+running() { [[ $(vm status) == *' running '* ]]; }
 
-vm() { VM_GUI=1 VM_MEM=${VM_MEM:-4096} VM_CPUS=${VM_CPUS:-4} "$repo/test/vm" "$distro" "$@"; }
+pull() {
+  if [[ -d $repo ]]; then git -C "$repo" pull -q --ff-only; else git clone -q https://github.com/Rutger505/workstation.git "$repo"; fi
+}
 
-if [[ $# -gt 0 ]]; then
-  vm "$@"
-  exit
-fi
+confirm() {
+  local answer
+  read -rp "$1 Type '$distro' to confirm: " answer
+  [[ $answer == "$distro" ]] || { echo "aborted"; exit 1; }
+}
 
-[[ -f ${VM_DIR:-$HOME/.cache/workstation-vm}/$distro.qcow2 ]] || vm install
-vm down
-vm reset
-vm up
-vm sync
-vm ssh '.local/share/workstation/install.sh </dev/null'
-# reboot drops the ssh connection
-vm ssh 'sudo systemctl reboot' || true
-echo "rebooting into Hyprland; afterwards: workstation-vm $distro sync|ssh|down"
+# One SDL window per guest output, titled "QEMU (workstation-<distro>-<head>)"; head N goes fullscreen on the
+# Nth monitor from the left. Named rules replace themselves on the next start.
+start() {
+  local monitors i
+  mapfile -t monitors < <(hyprctl monitors -j | jq -r 'sort_by(.x) | .[].name')
+  for i in "${!monitors[@]}"; do
+    hyprctl -q eval "hl.window_rule({ name = 'workstation-vm-$i', match = { title = '^QEMU \\\\(workstation-$distro-$i\\\\)' }, monitor = '${monitors[i]}', fullscreen = true })"
+  done
+  VM_SCREENS=${#monitors[@]} vm up
+}
+
+provision() {
+  start
+  vm sync
+  vm ssh '.local/share/workstation/install.sh </dev/null'
+  # reboot drops the ssh connection
+  vm ssh 'sudo systemctl reboot' || true
+  echo "rebooting into Hyprland"
+}
+
+case ${1:-} in
+  '')
+    if running; then
+      echo "$distro already running"
+    elif [[ -f $VM_DIR/$distro.qcow2 ]]; then
+      start
+    else
+      pull
+      vm install
+      provision
+    fi
+    ;;
+  update)
+    running || { echo "$distro is not running: workstation-vm $distro" >&2; exit 1; }
+    pull
+    vm sync
+    vm ssh '.local/share/workstation/install.sh </dev/null'
+    echo "updated; some changes need a reboot or re-login"
+    ;;
+  reset)
+    confirm "Wipe the $distro VM and everything in it, then reinstall?"
+    pull
+    vm down
+    vm reset
+    provision
+    ;;
+  restore)
+    [[ $# -eq 2 ]] || { echo "restore needs a snapshot name" >&2; exit 1; }
+    confirm "Throw away everything in the $distro VM since snapshot '$2'?"
+    vm down
+    vm restore "$2"
+    ;;
+  ssh | down | shot | key | type | save | status) vm "$@" ;;
+  *) usage >&2; exit 1 ;;
+esac
