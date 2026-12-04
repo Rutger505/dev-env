@@ -3,7 +3,7 @@
 o.window({ class = "^pioneergame\\.exe$", title = "^$" }, { float = true })
 -- In windowed mode the game leaves fullscreen right after it opens, so ignore its own
 -- fullscreen requests; SUPER+F still toggles it. Keeps Omarchy's maximize suppression.
-o.window({ class = "^pioneergame\\.exe$", title = "." }, {
+o.window({ class = "^pioneergame\\.exe$", title = ".+" }, {
   fullscreen = true,
   suppress_event = "maximize fullscreen",
 })
