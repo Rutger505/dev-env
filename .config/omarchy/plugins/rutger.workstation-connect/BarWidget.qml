@@ -47,7 +47,8 @@ BarWidget {
     dimmed: root.status === "paused" || root.status === "down" || root.status === "nophone"
     onPressed: function(mouseButton) {
       if (!root.bar) return
-      root.bar.run(mouseButton === Qt.RightButton ? "workstation-connect menu" : "workstation-connect toggle")
+      if (mouseButton === Qt.RightButton) return
+      root.bar.run("workstation-connect menu")
     }
   }
 }
