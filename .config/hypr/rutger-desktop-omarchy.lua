@@ -2,7 +2,7 @@ local autostart = require("hypr.autostart")
 
 hl.on("hyprland.start", function()
   -- Engine for workstation-connect. In its app unit: the RemoteDesktop portal (trackpad) needs its app ID
-  hl.exec_cmd("systemctl --user start app-org.kde.kdeconnect.daemon@autostart.service")
+  hl.exec_cmd("systemctl --user start app-org.kde.kdeconnect.daemon@workstation-connect.service")
 
   -- Monitors left to right: DP-1, DP-2, HDMI-A-1
   autostart.launch_on("DP-2", 1, "^zen$", autostart.after_network("zen-browser"))
