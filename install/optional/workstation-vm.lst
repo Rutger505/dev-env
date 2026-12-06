@@ -1,5 +1,6 @@
 qemu-desktop
 edk2-ovmf
+swtpm
 socat
 sshpass
 jq
