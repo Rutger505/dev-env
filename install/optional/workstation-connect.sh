@@ -30,11 +30,8 @@ printf '[preferred]\ndefault=hyprland;gtk\norg.freedesktop.impl.portal.RemoteDes
   >"$config/xdg-desktop-portal/hyprland-portals.conf"
 echo '{"remote": ["org.kde.kdeconnect.daemon"]}' >"$config/xdg-desktop-portal-luminous/whitelist.json"
 
-# The portal reads the app ID from the systemd unit, so D-Bus activation must start kdeconnectd in its app unit too
-services="${XDG_DATA_HOME:-$HOME/.local/share}/dbus-1/services"
-mkdir -p "$services"
-printf '[D-BUS Service]\nName=org.kde.kdeconnect\nExec=/usr/bin/kdeconnectd\nSystemdService=app-org.kde.kdeconnect.daemon@autostart.service\n' \
-  >"$services/org.kde.kdeconnect.service"
+# Own patched kdeconnect build, not Arch's package: an upgrade of that silently drops the patch
+"$CARGO_HOME/bin/workstation-connect" kdeconnect build
 
 # KDE Connect over Tailscale (no shared LAN): Omarchy's ufw denies incoming by default
 if command -v ufw >/dev/null; then
