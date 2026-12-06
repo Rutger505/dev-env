@@ -38,9 +38,12 @@ end
 
 for number = 1, 5 do
   local key = "code:" .. tostring(number + 9)
+  hl.unbind("SUPER + " .. key)
+  hl.unbind("SUPER + SHIFT + " .. key)
   hl.unbind("SUPER + CTRL + " .. key)
-  o.bind("SUPER + CTRL + " .. key, "Focus monitor " .. number, on_monitor(number, hl.dsp.focus))
-  o.bind("SUPER + SHIFT + CTRL + " .. key, "Move window to monitor " .. number, on_monitor(number, hl.dsp.window.move))
+  hl.unbind("SUPER + SHIFT + CTRL + " .. key)
+  o.bind("SUPER + " .. key, "Focus monitor " .. number, on_monitor(number, hl.dsp.focus))
+  o.bind("SUPER + SHIFT + " .. key, "Move window to monitor " .. number, on_monitor(number, hl.dsp.window.move))
 end
 
 -- Hyprland merges a held Super into the injected keys and runs Super + letter binds, so type after it's released
