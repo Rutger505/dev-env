@@ -4,9 +4,7 @@ Setup for my two Omarchy (Arch + Hyprland) machines, desktop and laptop: package
 
 ## Git workflow
 
-Rocky (the agent on the `zeroclaw` VM): work on a branch in a worktree `~/Source/dev-env-<name>` of the live checkout, never commit on `main` itself, no PR. Done: `git merge --no-ff <branch>` in the live checkout, then `git push` (or let the timer push) and `bin/dev-env-stow` if stowed files were added or removed. This overrides the global branch+PR rule for this repo.
-
-Other agents (e.g. Claude Code on my laptop): no worktree, edit the live checkout directly. Only commit when I ask for it: finish the change, tell me what you did, and leave it at that, so I can review it before it exists as a commit.
+Edit the live checkout directly, no branch, no PR. Only commit when I ask for it: finish the change, tell me what you did, and leave it at that, so I can review it before it exists as a commit. Run `bin/dev-env-stow` if stowed files were added or removed. This overrides the global branch+PR rule for this repo.
 
 The live checkout is `~/.local/share/dev-env`. The `dev-env-update-self` timer runs every minute there: it commits the nvim spell file, pushes local commits, fast-forwards to `origin/main` and restows. It refuses to run on a dirty tree and then touches `$DEV_ENV_ERROR_FILE`, which makes every new zsh print a sync error. So a commit I haven't asked for is on my other machines within a minute. I know a dirty tree blocks the sync, so when you finish with uncommitted changes, just say they aren't committed yet without explaining the sync or the shell error.
 
