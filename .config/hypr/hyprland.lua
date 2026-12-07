@@ -1,5 +1,6 @@
 dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
 
+package.loaded["default.hypr.monitor-workspaces"] = require("hypr.workspaces")
 require("default.hypr.omarchy")
 
 require("hypr.monitors")
