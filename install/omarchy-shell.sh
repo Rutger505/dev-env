@@ -10,4 +10,12 @@ updated=$(jq '
     else .bar.layout.right |= ((map(.id?) | index("omarchy.bluetooth") // length) as $i | .[:$i] + [{ id: "rutger.workstation-connect" }] + .[$i:])
     end
 ' "$config")
+# The desktop status widget pings the desktop, so only the laptop gets it
+if [ "$(uname -n)" = rutger-laptop-omarchy ]; then
+  updated=$(jq '
+    if [.bar.layout[][]? | .id?] | index("rutger.desktop-status") then .
+    else .bar.layout.right |= ((map(.id?) | index("omarchy.bluetooth") // length) as $i | .[:$i] + [{ id: "rutger.desktop-status" }] + .[$i:])
+    end
+  ' <<<"$updated")
+fi
 printf '%s\n' "$updated" >"$config"
