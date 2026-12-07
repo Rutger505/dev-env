@@ -5,12 +5,22 @@ local paths = require("default.hypr.paths")
 local M = {}
 
 -- The bar reads each monitor's block of ten from this file; without it every monitor shows 1-10
-os.remove(paths.state_home .. "/omarchy/monitor-workspaces")
+os.remove(paths.state_home .. "/omarchy/monitors/workspaces")
 
 -- Omarchy's keybindings menu replays a bind through its expression
 local function action(fn, expression)
   o.bind_expressions[fn] = expression
   return fn
+end
+
+-- Omarchy's monitor-settings keys saved settings by the physical monitor rather than the connector
+function M.identities()
+  local identities = {}
+  for _, monitor in ipairs(hl.get_monitors()) do
+    local description = monitor.description or ""
+    identities[monitor.name] = description ~= "" and description or monitor.name
+  end
+  return identities
 end
 
 function M.focus(workspace)
