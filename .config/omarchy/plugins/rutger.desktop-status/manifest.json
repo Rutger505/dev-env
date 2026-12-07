@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "rutger.desktop-status",
+  "name": "Desktop Status",
+  "version": "1.0.0",
+  "author": "rutger",
+  "description": "Shows an icon while the desktop answers ping, so it doesn't stay on by accident.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Desktop Status",
+    "description": "Monitor icon while the desktop is on",
+    "category": "System",
+    "allowMultiple": false
+  }
+}
