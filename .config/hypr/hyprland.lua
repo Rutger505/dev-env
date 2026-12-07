@@ -1,6 +1,7 @@
 dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
 
-package.loaded["default.hypr.monitor-workspaces"] = require("hypr.workspaces")
+-- Preload, not loaded: the stub needs the `o` that Omarchy's helpers create first
+package.preload["default.hypr.monitor-workspaces"] = function() return require("hypr.workspaces") end
 require("default.hypr.omarchy")
 
 require("hypr.monitors")
