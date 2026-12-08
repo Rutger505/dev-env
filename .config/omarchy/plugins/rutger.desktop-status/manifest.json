@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "rutger.desktop-status",
   "name": "Desktop Status",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "rutger",
-  "description": "Shows an icon while the desktop answers ping, so it doesn't stay on by accident.",
+  "description": "Grey monitor icon while the desktop is off, red with a warning while it answers ping.",
   "kinds": [
     "bar-widget"
   ],
@@ -13,7 +13,7 @@
   },
   "barWidget": {
     "displayName": "Desktop Status",
-    "description": "Monitor icon while the desktop is on",
+    "description": "Grey when the desktop is off, red with a warning when on",
     "category": "System",
     "allowMultiple": false
   }
