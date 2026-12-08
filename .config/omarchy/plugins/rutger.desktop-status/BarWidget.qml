@@ -2,8 +2,6 @@ import QtQuick
 import Quickshell.Io
 import qs.Ui
 
-// Grey monitor while the desktop is off; red monitor with a warning badge
-// while it answers ping, so it doesn't stay on by accident.
 BarWidget {
   id: root
   moduleName: "rutger.desktop-status"
@@ -13,8 +11,6 @@ BarWidget {
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
-
-  onUpChanged: console.info("rutger.desktop-status: desktop " + (up ? "on" : "off"))
 
   Process {
     id: ping
@@ -41,7 +37,6 @@ BarWidget {
     pressable: false
   }
 
-  // md-alert badge on the monitor's bottom-right corner.
   Text {
     visible: root.up
     text: "\uDB80\uDC26"
