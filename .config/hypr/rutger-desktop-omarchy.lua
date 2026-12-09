@@ -10,7 +10,7 @@ hl.on("hyprland.start", function()
 
   autostart.launch(2, "^zen$", autostart.after_network("zen-browser"))
 
-  autostart.launch(3, "^discord$", autostart.after_network("discord"))
+  autostart.launch(3, "^com\\.discord\\.libdiscord$", autostart.after_network("discord-phoenix"))
 end)
 
 o.exec_on_start("omarchy toggle idle stay-awake")
