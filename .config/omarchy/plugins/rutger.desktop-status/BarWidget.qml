@@ -6,7 +6,7 @@ BarWidget {
   id: root
   moduleName: "rutger.desktop-status"
 
-  readonly property string host: "192.168.178.190"
+  readonly property string host: "rutger-desktop-omarchy"
   property bool up: false
 
   implicitWidth: button.implicitWidth
