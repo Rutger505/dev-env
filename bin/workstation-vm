@@ -7,9 +7,9 @@ Daily-driver VM of Rutger505/workstation (checkout: ~/Source/workstation), virgl
 
 Usage:
   workstation-vm [DISTRO]               start the VM: one fullscreen window per monitor, left to right.
-                                        First run: install it (archinstall + the checkout's install.sh)
-  workstation-vm [DISTRO] update        pull the checkout, copy it into the running VM, rerun install.sh
-  workstation-vm [DISTRO] reset         wipe everything, fresh install of the checkout (asks first)
+                                        First run: install it (archinstall, git clone in the VM, install.sh)
+  workstation-vm [DISTRO] update        pull the checkout and the VM's clone, rerun install.sh in the VM
+  workstation-vm [DISTRO] reset         wipe everything, fresh install (asks first)
   workstation-vm [DISTRO] restore NAME  back to snapshot NAME, VM down (asks first)
   workstation-vm [DISTRO] CMD...        test/vm command:
     ssh [CMD...]        shell or command in the guest (user arch, password arch)
@@ -59,9 +59,10 @@ start() {
   VM_SCREENS=${#monitors[@]} vm up
 }
 
+# A real clone (not test/vm sync's copy without .git), so workstation-update-self keeps it up to date.
 provision() {
   start
-  vm sync
+  vm ssh 'git clone -q https://github.com/Rutger505/workstation.git .local/share/workstation'
   vm ssh '.local/share/workstation/install.sh </dev/null'
   # reboot drops the ssh connection
   vm ssh 'sudo systemctl reboot' || true
@@ -83,8 +84,7 @@ case ${1:-} in
   update)
     running || { echo "$distro is not running: workstation-vm $distro" >&2; exit 1; }
     pull
-    vm sync
-    vm ssh '.local/share/workstation/install.sh </dev/null'
+    vm ssh 'git -C .local/share/workstation pull -q --ff-only && .local/share/workstation/install.sh </dev/null'
     echo "updated; some changes need a reboot or re-login"
     ;;
   reset)
