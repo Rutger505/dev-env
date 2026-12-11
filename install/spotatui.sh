@@ -1,22 +1,17 @@
 #!/bin/bash
 set -e
 
-# Own fork for the playbar cover fix and the now playing panel at startup. No self-update feature, so it can't replace itself with upstream.
+# spotatui-bin links libssl.so.3 but only depends on openssl (4)
+yay -S --needed --noconfirm spotatui-bin openssl-3
+
+# Remove the cargo-built fork from before upstream v0.49.0, it shadows spotatui-bin in PATH
 # environment.d only applies after the reboot
 export CARGO_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/cargo"
 export RUSTUP_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/rustup"
-# env.sh points this at the ESP Xtensa clang when esp-tools are installed, which breaks the pipewire bindgen
-unset LIBCLANG_PATH
-if ! rustup default >/dev/null 2>&1; then
-  rustup default stable
+if [ -x "$CARGO_HOME/bin/spotatui" ]; then
+  cargo uninstall spotatui
 fi
-if pacman -Q spotatui-bin >/dev/null 2>&1; then
-  yay -Rns --noconfirm spotatui-bin
-fi
-# persistent target dir: updates only recompile what changed (cargo install deletes its temp dir)
-CARGO_TARGET_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/spotatui-build" \
-  cargo install --git https://github.com/Rutger505/spotatui --locked --no-default-features \
-  --features telemetry,tui,streaming,discord-rpc,cover-art,scripting,mcp-server,ai-dj,audio-viz,audio-viz-cpal,mpris,local-files,subsonic,internet-radio,youtube,qobuz,soloist spotatui
+rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/spotatui-build"
 
 # spotatui rewrites config.yml with an atomic rename, which would replace a stowed symlink
 config="${XDG_CONFIG_HOME:-$HOME/.config}/spotatui/config.yml"
