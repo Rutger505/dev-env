@@ -1,8 +1,8 @@
 [Unit]
-Description=Run dev-env-update-self.service on a schedule
+Description=Run dev-env-update-self.service as a fallback for missed pushes
 
 [Timer]
-OnCalendar=*:0/1
+OnCalendar=*:0/15
 Persistent=true
 AccuracySec=30s
 RandomizedDelaySec=5s

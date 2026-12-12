@@ -1,0 +1,10 @@
+#!/bin/bash
+
+topic=rutger505-dev-env-f175497be847c203
+
+# ntfy sends a keepalive every ~45s, so a silent connection is dead (suspend, network switch); exiting lets systemd reconnect
+while IFS= read -r -t 120 line; do
+  if [[ $line == *'"event":"open"'* || $line == *'"event":"message"'* ]]; then
+    systemctl --user start --no-block dev-env-update-self.service
+  fi
+done < <(curl -sN "https://ntfy.sh/$topic/json")

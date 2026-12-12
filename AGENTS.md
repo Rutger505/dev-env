@@ -6,7 +6,7 @@ Setup for my two Omarchy (Arch + Hyprland) machines, desktop and laptop: package
 
 Edit the live checkout directly, no branch, no PR. Only commit when I ask for it: finish the change, tell me what you did, and leave it at that, so I can review it before it exists as a commit. Run `bin/dev-env-stow` if stowed files were added or removed. This overrides the global branch+PR rule for this repo.
 
-The live checkout is `~/.local/share/dev-env`. The `dev-env-update-self` timer runs every minute there: it commits the nvim spell file, pushes local commits, fast-forwards to `origin/main` and restows. It refuses to run on a dirty tree and then touches `$DEV_ENV_ERROR_FILE`, which makes every new zsh print a sync error. So a commit I haven't asked for is on my other machines within a minute. I know a dirty tree blocks the sync, so when you finish with uncommitted changes, just say they aren't committed yet without explaining the sync or the shell error.
+The live checkout is `~/.local/share/dev-env`. `dev-env-update-self.service` runs there on every push to GitHub (`dev-env-update-listen`: ntfy topic fed by a repo webhook), on local commits (`.path`) and every 15 minutes (`.timer`, fallback): it commits the nvim spell file, pushes local commits, fast-forwards to `origin/main` and restows. It refuses to run on a dirty tree and then touches `$DEV_ENV_ERROR_FILE`, which makes every new zsh print a sync error. So a commit I haven't asked for is on my other machines within seconds. I know a dirty tree blocks the sync, so when you finish with uncommitted changes, just say they aren't committed yet without explaining the sync or the shell error.
 
 ## Layout
 

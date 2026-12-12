@@ -1,0 +1,9 @@
+[Unit]
+Description=Run dev-env-update-self.service on local commits and spell file changes
+
+[Path]
+PathChanged=%h/.local/share/dev-env/.git/logs/HEAD
+PathChanged=%h/.local/share/dev-env/.config/nvim/spell/en.utf-8.add
+
+[Install]
+WantedBy=default.target
