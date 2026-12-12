@@ -3,12 +3,12 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Daily-driver VM of Rutger505/workstation (checkout: ~/Source/workstation), virgl on the host GPU.
+Daily-driver VM of Rutger505/workstation (checkout: ~/Source/workstation, pulled on every run), virgl on the host GPU.
 
 Usage:
   workstation-vm [DISTRO]               start the VM: one fullscreen window per monitor, left to right.
                                         First run: install it (archinstall, git clone in the VM, install.sh)
-  workstation-vm [DISTRO] update        pull the checkout and the VM's clone, rerun install.sh in the VM
+  workstation-vm [DISTRO] update        pull the VM's clone, rerun install.sh in the VM
   workstation-vm [DISTRO] reset         wipe everything, fresh install (asks first)
   workstation-vm [DISTRO] restore NAME  back to snapshot NAME, VM down (asks first)
   workstation-vm [DISTRO] CMD...        test/vm command:
@@ -38,8 +38,13 @@ export VM_MEM=${VM_MEM:-8192} VM_CPUS=${VM_CPUS:-4} VM_DISK=${VM_DISK:-100}
 vm() { "$repo/test/vm" "$distro" "$@"; }
 running() { [[ $(vm status) == *' running '* ]]; }
 
+# Offline or local changes in the checkout: keep going with what's there.
 pull() {
-  if [[ -d $repo ]]; then git -C "$repo" pull -q --ff-only; else git clone -q https://github.com/Rutger505/workstation.git "$repo"; fi
+  if [[ -d $repo ]]; then
+    git -C "$repo" pull -q --ff-only || echo "warning: could not pull $repo, using it as is" >&2
+  else
+    git clone -q https://github.com/Rutger505/workstation.git "$repo"
+  fi
 }
 
 confirm() {
@@ -69,6 +74,8 @@ provision() {
   echo "rebooting into Hyprland"
 }
 
+pull
+
 case ${1:-} in
   '')
     if running; then
@@ -76,20 +83,17 @@ case ${1:-} in
     elif [[ -f $VM_DIR/$distro.qcow2 ]]; then
       start
     else
-      pull
       vm install
       provision
     fi
     ;;
   update)
     running || { echo "$distro is not running: workstation-vm $distro" >&2; exit 1; }
-    pull
     vm ssh 'git -C .local/share/workstation pull -q --ff-only && .local/share/workstation/install.sh </dev/null'
     echo "updated; some changes need a reboot or re-login"
     ;;
   reset)
     confirm "Wipe the $distro VM and everything in it, then reinstall?"
-    pull
     vm down
     vm reset
     provision
