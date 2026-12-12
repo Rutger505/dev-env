@@ -1,0 +1,11 @@
+[Unit]
+Description=Run dev-env-update-self.service on every push to the dev-env repo
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/.local/share/dev-env/bin/dev-env-update-listen
+Restart=always
+RestartSec=30s
+
+[Install]
+WantedBy=default.target
