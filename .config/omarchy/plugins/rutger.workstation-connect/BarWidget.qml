@@ -6,7 +6,6 @@ BarWidget {
   id: root
   moduleName: "rutger.workstation-connect"
 
-  property string status: "down"
   property string label: ""
   property string tooltip: ""
 
@@ -22,7 +21,6 @@ BarWidget {
       onRead: function(line) {
         try {
           const s = JSON.parse(line)
-          root.status = s.class
           root.label = s.text
           root.tooltip = s.tooltip
         } catch (e) {}
@@ -43,8 +41,6 @@ BarWidget {
     bar: root.bar
     text: root.label
     tooltipText: root.tooltip
-    active: root.status === "tethered" || root.status === "activating"
-    dimmed: root.status === "paused" || root.status === "down" || root.status === "nophone"
     onPressed: function(mouseButton) {
       if (!root.bar) return
       if (mouseButton === Qt.RightButton) return
