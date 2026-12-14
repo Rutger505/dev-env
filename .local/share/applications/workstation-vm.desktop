@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Workstation VM
+Comment=Daily-driver VM of Rutger505/workstation
+Exec=workstation-vm
+Terminal=true
+Icon=computer
+Categories=System;Emulator;
+Actions=Update;Down;
+
+[Desktop Action Update]
+Name=Update
+Exec=workstation-vm update
+
+[Desktop Action Down]
+Name=Shut down
+Exec=workstation-vm down
