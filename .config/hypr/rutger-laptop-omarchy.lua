@@ -13,7 +13,7 @@ hl.on("hyprland.start", function()
   autostart.launch(4, "^com\\.discord\\.libdiscord$", autostart.after_network("discord-phoenix"))
   autostart.launch(4, "^chrome-www\\.snapchat\\.com__web-", "uwsm app -- Snapchat.desktop")
 
-  autostart.launch(5, "^org\\.omarchy\\.spotatui$", "systemctl --user start tmux.service; " .. autostart.after_network("xdg-terminal-exec --app-id=org.omarchy.spotatui -e tmux new-session -A -s spotatui spotatui"))
+  autostart.launch(5, "^org\\.omarchy\\.fastui$", autostart.after_network("xdg-terminal-exec --app-id=org.omarchy.fastui -e fastui"))
 end)
 
 -- https://wiki.hypr.land/Configuring/Performance/#how-do-i-make-hyprland-draw-as-little-power-as-possible-on-my-laptop
