@@ -2,16 +2,13 @@
   "env": {
     "DISABLE_AUTOUPDATER": "1"
   },
-  "model": "opus",
-  "enabledPlugins": {
-    "rust-analyzer-lsp@claude-plugins-official": true,
-    "clangd-lsp@claude-plugins-official": true
+  "permissions": {
+    "allow": [
+      "Bash(someclaw-thread list:*)",
+      "Bash(someclaw-thread show:*)"
+    ]
   },
-  "tui": "default",
-  "skipDangerousModePermissionPrompt": true,
-  "theme": "dark",
-  "preferredNotifChannel": "ghostty",
-  "switchModelsOnFlag": false,
+  "model": "opus",
   "skillOverrides": {
     "omarchy-app": "off",
     "dataviz": "off",
@@ -43,10 +40,14 @@
     "schedule": "user-invocable-only",
     "security-review": "user-invocable-only"
   },
-  "permissions": {
-    "allow": [
-      "Bash(someclaw-thread list:*)",
-      "Bash(someclaw-thread show:*)"
-    ]
-  }
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "clangd-lsp@claude-plugins-official": true
+  },
+  "tui": "default",
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "dark",
+  "preferredNotifChannel": "ghostty",
+  "switchModelsOnFlag": false,
+  "agentPushNotifEnabled": true
 }
