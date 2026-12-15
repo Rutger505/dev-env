@@ -21,7 +21,7 @@ Usage:
     status              running or not, snapshots
 
 DISTRO: arch (default) or arch-luks (passphrase arch).
-Env: VM_MEM (80% of host RAM, MiB), VM_CPUS (all host threads), VM_DISK (100 GiB, sparse; first install only).
+Env: VM_MEM (70% of host RAM, MiB), VM_CPUS (all host threads), VM_DISK (100 GiB, sparse; first install only).
 Click a window to grab mouse + keyboard (Super goes to the VM), Ctrl+Alt+G gives them back.
 Disk and snapshots: ~/.local/share/workstation-vm.
 EOF
@@ -34,7 +34,7 @@ distro=arch
 [[ ${1:-} == arch || ${1:-} == arch-luks ]] && { distro=$1; shift; }
 export VM_DIR=$HOME/.local/share/workstation-vm VM_GUI=1
 # Only a ceiling: QEMU allocates guest RAM on use, the balloon hands freed pages back
-export VM_MEM=${VM_MEM:-$(awk '/^MemTotal:/ {print int($2 * 0.8 / 1024)}' /proc/meminfo)}
+export VM_MEM=${VM_MEM:-$(awk '/^MemTotal:/ {print int($2 * 0.7 / 1024)}' /proc/meminfo)}
 export VM_CPUS=${VM_CPUS:-$(nproc)} VM_DISK=${VM_DISK:-100}
 
 vm() { "$repo/test/vm" "$distro" "$@"; }
