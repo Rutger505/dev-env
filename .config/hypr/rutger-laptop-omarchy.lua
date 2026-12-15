@@ -3,18 +3,18 @@ local autostart = require("hypr.autostart")
 hl.on("hyprland.start", function()
   -- Engine for workstation-connect. In its app unit: the RemoteDesktop portal (trackpad) needs its app ID
   hl.exec_cmd("systemctl --user start app-org.kde.kdeconnect.daemon@workstation-connect.service")
-
-  autostart.launch(1, "^zen$", autostart.after_network("zen-browser"))
-
-  -- Racing tmux.service makes the shell's tmux fail with "duplicate session: 0", or
-  -- leaves an extra tmux process that makes continuum skip the restore
-  autostart.launch(3, "^com\\.mitchellh\\.ghostty$", "systemctl --user start tmux.service; uwsm app -- ghostty")
-
-  autostart.launch(4, "^com\\.discord\\.libdiscord$", autostart.after_network("discord-phoenix"))
-  autostart.launch(4, "^chrome-www\\.snapchat\\.com__web-", "uwsm app -- Snapchat.desktop")
-
-  autostart.launch(5, "^org\\.omarchy\\.fastui$", autostart.after_network("xdg-terminal-exec --app-id=org.omarchy.fastui -e fastui"))
 end)
+
+autostart.launch(1, "^zen$", autostart.after_network("zen-browser"))
+
+-- Racing tmux.service makes the shell's tmux fail with "duplicate session: 0", or
+-- leaves an extra tmux process that makes continuum skip the restore
+autostart.launch(3, "^com\\.mitchellh\\.ghostty$", "systemctl --user start tmux.service; uwsm app -- ghostty")
+
+autostart.launch(4, "^com\\.discord\\.libdiscord$", autostart.after_network("discord-phoenix"))
+autostart.launch(4, "^chrome-www\\.snapchat\\.com__web-.*", "uwsm app -- Snapchat.desktop")
+
+autostart.launch(5, "^org\\.omarchy\\.fastui$", autostart.after_network("xdg-terminal-exec --app-id=org.omarchy.fastui -e fastui"))
 
 -- https://wiki.hypr.land/Configuring/Performance/#how-do-i-make-hyprland-draw-as-little-power-as-possible-on-my-laptop
 hl.config({

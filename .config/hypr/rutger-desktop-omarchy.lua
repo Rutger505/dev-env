@@ -7,11 +7,11 @@ end
 hl.on("hyprland.start", function()
   -- Engine for workstation-connect. In its app unit: the RemoteDesktop portal (trackpad) needs its app ID
   hl.exec_cmd("systemctl --user start app-org.kde.kdeconnect.daemon@workstation-connect.service")
-
-  autostart.launch(2, "^zen$", autostart.after_network("zen-browser"))
-
-  autostart.launch(3, "^com\\.discord\\.libdiscord$", autostart.after_network("discord-phoenix"))
 end)
+
+autostart.launch(2, "^zen$", autostart.after_network("zen-browser"))
+
+autostart.launch(3, "^com\\.discord\\.libdiscord$", autostart.after_network("discord-phoenix"))
 
 o.exec_on_start("omarchy toggle idle stay-awake")
 
