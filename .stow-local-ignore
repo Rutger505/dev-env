@@ -2,6 +2,7 @@
 \.gitignore
 \.idea
 ^/README.*
+^/AGENTS.*
 ^/CLAUDE.*
 ^/install.*
 ^/bin
