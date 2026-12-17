@@ -25,6 +25,7 @@ yazi
 glow
 go-yq
 rustup
+sccache
 cloc
 btop
 hyperfine
