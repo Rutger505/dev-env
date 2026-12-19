@@ -29,6 +29,6 @@ The live checkout is `~/.local/share/dev-env`. `dev-env-update-self.service` run
 
 ## Commands
 
-- `dev-env-stow`: restow the configs, which also prunes links to deleted files. Add `--adopt` when stow reports conflicts with existing files, then check `git diff` since the adopted files overwrite the repo copies.
+- `dev-env-stow`: restow the configs, which also prunes links to deleted files. Add `--adopt` when stow reports conflicts with existing files, then check `git diff` since the adopted files overwrite the repo copies. Skips the paths matching the regexes in `~/.config/dev-env/stow-ignore` (untracked, per machine; the VM keeps its own `~/.claude/CLAUDE.md` that way).
 - `hyprctl reload`: apply changes in `.config/hypr/`.
 - `bash -n` and `shellcheck` (via `bunx shellcheck`) for scripts.
