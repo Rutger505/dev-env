@@ -43,5 +43,12 @@
   "theme": "dark",
   "preferredNotifChannel": "ghostty",
   "switchModelsOnFlag": false,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "permissions": {
+    "allow": [
+      "Bash(t3-thread find:*)",
+      "Bash(t3-thread list:*)",
+      "Bash(t3-thread show:*)"
+    ]
+  }
 }
