@@ -2,12 +2,6 @@
   "env": {
     "DISABLE_AUTOUPDATER": "1"
   },
-  "permissions": {
-    "allow": [
-      "Bash(someclaw-thread list:*)",
-      "Bash(someclaw-thread show:*)"
-    ]
-  },
   "model": "opus",
   "skillOverrides": {
     "omarchy-app": "off",
